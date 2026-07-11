@@ -28,11 +28,9 @@ A full-stack MERN application that uses generative AI to build personalized, opt
 <img width="500" alt="Itinerary history" src="https://github.com/user-attachments/assets/236f5f80-bec4-4fe4-af01-6b9bdac785b8" />
 
 #### Text Prompt Synthesis
-<p align="center">
-  <img width="420" alt="Text prompt synthesis input" src="https://github.com/user-attachments/assets/6d8c221b-9e9f-44b8-b5a1-7b01dbeb28b6" />
-  <img width="420" alt="Text prompt synthesis results" src="https://github.com/user-attachments/assets/7b4c8370-80bc-4fb6-a855-b8fc9eb4f5bb" />
-</p>
+<img width="500" alt="Text prompt synthesis input" src="https://github.com/user-attachments/assets/6d8c221b-9e9f-44b8-b5a1-7b01dbeb28b6" />
 
+<img width="700" alt="Text prompt synthesis results" src="https://github.com/user-attachments/assets/7b4c8370-80bc-4fb6-a855-b8fc9eb4f5bb" />
 ---
 
 ## Overview
