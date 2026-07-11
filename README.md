@@ -5,16 +5,33 @@ A full-stack MERN application that uses generative AI to build personalized, opt
 **Live App:** [travel-ai-itinerary-2.onrender.com](https://travel-ai-itinerary-2.onrender.com)
 **API Base:** [travel-ai-itinerary-web.onrender.com/api](https://travel-ai-itinerary-web.onrender.com)
 
-[App Screenshot]
+---
 
-<img width="1915" height="988" alt="Screenshot 2026-07-11 222620" src="https://github.com/user-attachments/assets/33761d3c-0c1c-40e8-abde-e961927e6816" />
-<img width="1912" height="988" alt="Screenshot 2026-07-11 222647" src="https://github.com/user-attachments/assets/becf717a-e3e8-4b3b-bb3f-4f53c3ee0af4" />
-<img width="1909" height="984" alt="Screenshot 2026-07-11 222801" src="https://github.com/user-attachments/assets/7ff37bfa-ce14-42d6-892e-d87dde018fce" />
-<img width="1915" height="986" alt="Screenshot 2026-07-11 222825" src="https://github.com/user-attachments/assets/15ba68b4-03cb-421e-bde2-c342542ddfc7" />
-<img width="1919" height="989" alt="Screenshot 2026-07-11 222844" src="https://github.com/user-attachments/assets/b64eedf0-ffc1-42fa-a7e7-98294a2d16dc" />
-<img width="828" height="623" alt="Screenshot 2026-07-11 222905" src="https://github.com/user-attachments/assets/236f5f80-bec4-4fe4-af01-6b9bdac785b8" />
-<img width="451" height="423" alt="Screenshot 2026-07-11 222916" src="https://github.com/user-attachments/assets/6d8c221b-9e9f-44b8-b5a1-7b01dbeb28b6" />
-<img width="914" height="636" alt="Screenshot 2026-07-11 222952" src="https://github.com/user-attachments/assets/7b4c8370-80bc-4fb6-a855-b8fc9eb4f5bb" />
+## Screenshots
+
+#### Register
+<img width="800" alt="Register page" src="https://github.com/user-attachments/assets/33761d3c-0c1c-40e8-abde-e961927e6816" />
+
+#### Dashboard
+<img width="800" alt="Dashboard" src="https://github.com/user-attachments/assets/becf717a-e3e8-4b3b-bb3f-4f53c3ee0af4" />
+
+#### Generating Itinerary
+<img width="800" alt="Generating itinerary" src="https://github.com/user-attachments/assets/7ff37bfa-ce14-42d6-892e-d87dde018fce" />
+
+#### Results
+<img width="800" alt="Itinerary results" src="https://github.com/user-attachments/assets/15ba68b4-03cb-421e-bde2-c342542ddfc7" />
+
+#### Export to PDF
+<img width="800" alt="Export to PDF" src="https://github.com/user-attachments/assets/b64eedf0-ffc1-42fa-a7e7-98294a2d16dc" />
+
+#### Itinerary History
+<img width="500" alt="Itinerary history" src="https://github.com/user-attachments/assets/236f5f80-bec4-4fe4-af01-6b9bdac785b8" />
+
+#### Text Prompt Synthesis
+<p align="center">
+  <img width="420" alt="Text prompt synthesis input" src="https://github.com/user-attachments/assets/6d8c221b-9e9f-44b8-b5a1-7b01dbeb28b6" />
+  <img width="420" alt="Text prompt synthesis results" src="https://github.com/user-attachments/assets/7b4c8370-80bc-4fb6-a855-b8fc9eb4f5bb" />
+</p>
 
 ---
 
@@ -145,7 +162,7 @@ The app will be available at `http://localhost:5173`.
 
 ## Roadmap
 
-- [ ] Add screenshots / demo GIF
+- [x] Add screenshots / demo GIF
 - [ ] Multi-city itinerary support
 - [ ] Export itinerary as PDF
 - [ ] Collaborative trip planning
