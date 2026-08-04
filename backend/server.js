@@ -50,19 +50,19 @@ app.get("/", (req, res) => {
 // ⏰ SELF-PING KEEPAWAKE CHRONOGRAPH SYSTEM
 // Transmits a request to your web service layout infrastructure every 13 minutes 
 // preventing Render's free tier engine from executing an inactivity sleep cycle.
-const LIVE_BACKEND_URL = process.env.BACKEND_URL; 
+// const LIVE_BACKEND_URL = process.env.BACKEND_URL; 
 
-if (LIVE_BACKEND_URL) {
-  const THIRTEEN_MINUTES = 13 * 60 * 1000; // Value normalized to milliseconds
-  setInterval(async () => {
-    try {
-      const response = await axios.get(LIVE_BACKEND_URL);
-      console.log(`🪐 Keep-alive heartbeat successful: ${response.data.message}`);
-    } catch (error) {
-      console.warn("⚠️ Keep-alive heartbeat warning:", error.message);
-    }
-  }, THIRTEEN_MINUTES);
-}
+// if (LIVE_BACKEND_URL) {
+//   const THIRTEEN_MINUTES = 13 * 60 * 1000; // Value normalized to milliseconds
+//   setInterval(async () => {
+//     try {
+//       const response = await axios.get(LIVE_BACKEND_URL);
+//       console.log(`🪐 Keep-alive heartbeat successful: ${response.data.message}`);
+//     } catch (error) {
+//       console.warn("⚠️ Keep-alive heartbeat warning:", error.message);
+//     }
+//   }, THIRTEEN_MINUTES);
+// }
 
 // 🛡️ Global Error Handling Middleware
 // Catches CORS blocks and internal crashes, returning neat JSON instead of raw HTML stack traces
