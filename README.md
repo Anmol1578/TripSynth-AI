@@ -2,9 +2,6 @@
 
 **TripSynth** is a full-stack MERN + Gemini AI travel planning studio that turns either a natural-language trip prompt or an uploaded booking confirmation (flight ticket, hotel voucher, or PDF/image) into a structured, shareable day-by-day itinerary.
 
-> **Live Client:** [https://travel-ai-itinerary-2.onrender.com](https://travel-ai-itinerary-2.onrender.com)  
-> **Live API:** [https://travel-ai-itinerary-web.onrender.com](https://travel-ai-itinerary-web.onrender.com)
-
 ---
 
 ## Features
@@ -27,12 +24,12 @@
 
 ## Tech Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | React 19, Vite 8, Tailwind CSS v4, React Router v7, Axios |
-| **Backend** | Node.js (`>=20`), Express 5, Mongoose 9, JWT, Bcrypt.js |
-| **AI & Media** | Google Gemini API (`@google/genai`), Cloudinary, Multer |
-| **Database** | MongoDB Atlas |
+| Layer          | Technologies                                              |
+| :------------- | :-------------------------------------------------------- |
+| **Frontend**   | React 19, Vite 8, Tailwind CSS v4, React Router v7, Axios |
+| **Backend**    | Node.js (`>=20`), Express 5, Mongoose 9, JWT, Bcrypt.js   |
+| **AI & Media** | Google Gemini API (`@google/genai`), Cloudinary, Multer   |
+| **Database**   | MongoDB Atlas                                             |
 
 ---
 
@@ -63,42 +60,48 @@ travel-ai-itinerary/
 ## API Reference
 
 ### Health
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/` | Basic API status check |
-| `GET` | `/health` | Returns server uptime and MongoDB connection state |
+
+| Method | Endpoint  | Description                                        |
+| :----- | :-------- | :------------------------------------------------- |
+| `GET`  | `/`       | Basic API status check                             |
+| `GET`  | `/health` | Returns server uptime and MongoDB connection state |
 
 ### Authentication
-| Method | Endpoint | Description | Body |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Create a new user account | `{ name, email, password }` |
-| `POST` | `/api/auth/login` | Authenticate user and return JWT | `{ email, password }` |
+
+| Method | Endpoint             | Description                      | Body                        |
+| :----- | :------------------- | :------------------------------- | :-------------------------- |
+| `POST` | `/api/auth/register` | Create a new user account        | `{ name, email, password }` |
+| `POST` | `/api/auth/login`    | Authenticate user and return JWT | `{ email, password }`       |
 
 ### Itineraries
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/itinerary/generate-prompt` | Bearer JWT | Generate itinerary from `{ title, prompt }` |
-| `POST` | `/api/itinerary/upload` | Bearer JWT | Parse uploaded `document` (`multipart/form-data`, max 5 MB) |
-| `GET` | `/api/itinerary/history` | Bearer JWT | Fetch all itineraries for the signed-in user |
-| `GET` | `/api/itinerary/share/:token` | Public | Fetch a shared itinerary by token |
+
+| Method | Endpoint                         | Auth       | Description                                                 |
+| :----- | :------------------------------- | :--------- | :---------------------------------------------------------- |
+| `POST` | `/api/itinerary/generate-prompt` | Bearer JWT | Generate itinerary from `{ title, prompt }`                 |
+| `POST` | `/api/itinerary/upload`          | Bearer JWT | Parse uploaded `document` (`multipart/form-data`, max 5 MB) |
+| `GET`  | `/api/itinerary/history`         | Bearer JWT | Fetch all itineraries for the signed-in user                |
+| `GET`  | `/api/itinerary/share/:token`    | Public     | Fetch a shared itinerary by token                           |
 
 ---
 
 ## Local Setup
 
 ### 1. Clone the repository
+
 ```bash
 git clone https://github.com/Anmol1578/Travel-AI-Itinerary.git
 cd Travel-AI-Itinerary
 ```
 
 ### 2. Configure and start the Backend
+
 ```bash
 cd backend
 npm install
 ```
 
 Create `backend/.env`:
+
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_atlas_connection_string
@@ -111,22 +114,26 @@ FRONTEND_URL=http://localhost:5173
 ```
 
 Start the development server:
+
 ```bash
 npm run dev
 ```
 
 ### 3. Configure and start the Frontend
+
 ```bash
 cd ../frontend
 npm install
 ```
 
 Create `frontend/.env` (optional locally—defaults to `http://localhost:5000/api`):
+
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api
 ```
 
 Start Vite:
+
 ```bash
 npm run dev
 ```
