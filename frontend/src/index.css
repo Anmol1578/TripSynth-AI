@@ -14,6 +14,97 @@
   }
 }
 
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes flight-glide-a {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.75;
+  }
+  92% {
+    opacity: 0.75;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes flight-glide-b {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.65;
+  }
+  90% {
+    opacity: 0.65;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes beacon-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.animate-dash-flow {
+  animation: dash-flow 3.5s linear infinite;
+}
+
+.animate-flight-a {
+  offset-path: path("M -40 520 Q 260 220 720 310 T 1480 140");
+  offset-rotate: auto;
+  animation: flight-glide-a 16s ease-in-out infinite;
+}
+
+.animate-flight-b {
+  offset-path: path("M 1480 620 Q 1040 420 620 490 T -60 220");
+  offset-rotate: auto;
+  animation: flight-glide-b 21s ease-in-out infinite 3s;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 6s ease-in-out infinite;
+}
+
+.animate-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: beacon-ring 3.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
 @media print {
   body {
     background-color: #ffffff !important;

@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import API from "../services/api";
 import BrandMark from "../components/BrandMark";
 import AuthShowcase from "../components/AuthShowcase";
+import TravelBackdrop from "../components/TravelBackdrop";
 
 const Login = () => {
   const [formData, setFormData] = useState({ email: "", password: "" });
@@ -43,9 +44,10 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#FAF9F6] text-[#18181B]">
+    <div className="min-h-screen flex bg-[#FAF9F6] text-[#18181B] relative overflow-hidden">
+      <TravelBackdrop />
       {/* Left: Crisp Light-Mode Card Form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-14">
+      <div className="relative z-10 w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-14">
         <div className="flex items-center justify-between">
           <BrandMark showWordmark />
           <Link
