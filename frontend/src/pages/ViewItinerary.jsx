@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import API from "../services/api";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import BrandMark from "../components/BrandMark";
 
 const ViewItinerary = () => {
@@ -173,42 +175,44 @@ const ViewItinerary = () => {
   const completedCount = Object.values(checkedItems).filter(Boolean).length;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#18181B]">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#18181B]">
       {/* Sticky Top Action Bar */}
-      <header className="no-print sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-[#EAE6DD]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <button
-            onClick={() => navigate("/dashboard")}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#57534E] hover:text-[#18181B] transition cursor-pointer"
-          >
-            <span aria-hidden="true">←</span>
-            <span>All trips</span>
-          </button>
+      <Navbar
+        rightContent={
+          <div className="flex items-center justify-between w-full max-w-4xl ml-4">
+            <button
+              onClick={() => navigate("/dashboard")}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#57534E] hover:text-[#18181B] transition cursor-pointer"
+            >
+              <span aria-hidden="true">←</span>
+              <span>All trips</span>
+            </button>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleCopyShareLink}
-              className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#F4F1EA] border border-[#E7E2D8] text-xs font-medium text-[#18181B] transition cursor-pointer"
-            >
-              {copied ? "Link copied!" : "Copy share link"}
-            </button>
-            <button
-              onClick={exportToICS}
-              className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#F4F1EA] border border-[#E7E2D8] text-xs font-medium text-[#18181B] transition cursor-pointer"
-            >
-              Add to calendar (.ics)
-            </button>
-            <button
-              onClick={exportToPDF}
-              className="px-3.5 py-1.5 rounded-lg bg-[#0D6E6E] hover:bg-[#095757] text-white text-xs font-semibold transition cursor-pointer"
-            >
-              Print / PDF
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleCopyShareLink}
+                className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#F4F1EA] border border-[#E7E2D8] text-xs font-medium text-[#18181B] transition cursor-pointer"
+              >
+                {copied ? "Link copied!" : "Copy share link"}
+              </button>
+              <button
+                onClick={exportToICS}
+                className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#F4F1EA] border border-[#E7E2D8] text-xs font-medium text-[#18181B] transition cursor-pointer"
+              >
+                Add to calendar (.ics)
+              </button>
+              <button
+                onClick={exportToPDF}
+                className="px-3.5 py-1.5 rounded-lg bg-[#0D6E6E] hover:bg-[#095757] text-white text-xs font-semibold transition cursor-pointer"
+              >
+                Print / PDF
+              </button>
+            </div>
           </div>
-        </div>
-      </header>
+        }
+      />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
         {/* Editorial Trip Header */}
         <section className="bg-white border border-[#E6E1D6] rounded-2xl p-6 sm:p-8 shadow-[0_6px_24px_-12px_rgba(24,24,27,0.06)] space-y-5">
           <div className="flex flex-wrap items-center gap-2">
@@ -328,6 +332,7 @@ const ViewItinerary = () => {
           </aside>
         </div>
       </main>
+      <Footer />
     </div>
   );
 };

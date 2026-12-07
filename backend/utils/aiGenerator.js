@@ -1,9 +1,9 @@
 const { GoogleGenAI } = require("@google/genai");
 
-// Initialize the SDK with your API key
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-// 📦 1. Shared Validation Object Schema Matrix (Moved to top to prevent ReferenceErrors)
+const MODEL_CHAIN = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+
 const sharedAiConfig = {
   responseMimeType: "application/json",
   responseSchema: {
@@ -11,13 +11,15 @@ const sharedAiConfig = {
     properties: {
       isValidTravelDocument: {
         type: "BOOLEAN",
-        description: "Always true for text-generations, or conditional for file checks.",
+        description:
+          "Always true for text-generations, or conditional for file checks.",
       },
       tripName: { type: "STRING" },
       duration: { type: "STRING" },
       extractedDetails: {
         type: "OBJECT",
-        description: "Travel receipt details. Can contain empty strings if document is invalid.",
+        description:
+          "Travel receipt details. Can contain empty strings if document is invalid.",
         properties: {
           type: { type: "STRING" },
           confirmationNumber: { type: "STRING" },
@@ -59,7 +61,6 @@ const sharedAiConfig = {
         },
       },
     },
-    // Keep these required, but instruct the model to provide empty structures/strings if invalid
     required: [
       "isValidTravelDocument",
       "tripName",
@@ -69,6 +70,43 @@ const sharedAiConfig = {
       "days",
     ],
   },
+};
+
+const isTransientError = (err) => {
+  const status = err?.status || err?.code;
+  return status === 503 || status === 429 || /high demand|unavailable|overloaded/i.test(err?.message || "");
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const generateWithFallback = async (contents) => {
+  let lastError;
+
+  for (const model of MODEL_CHAIN) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const aiResponse = await ai.models.generateContent({
+          model,
+          contents,
+          config: sharedAiConfig,
+        });
+        return JSON.parse(aiResponse.text);
+      } catch (err) {
+        lastError = err;
+        if (!isTransientError(err)) {
+          throw err;
+        }
+        console.warn(
+          `Gemini ${model} transient error (attempt ${attempt}): ${err.message}`,
+        );
+        if (attempt < 2) {
+          await sleep(1500);
+        }
+      }
+    }
+  }
+
+  throw lastError;
 };
 
 // --- CORE 01: Multi-modal File Parsing ---
@@ -89,21 +127,15 @@ exports.analyzeDocumentAndGenerateItinerary = async (fileUrl, mimeType) => {
       5. If valid, extract reference numbers, temporal dates, metadata timelines, and generate an interactive packing list inside "packingList".
     `;
 
-    const aiResponse = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: [
-        prompt,
-        {
-          inlineData: {
-            mimeType: mimeType,
-            data: base64Data,
-          },
+    return await generateWithFallback([
+      prompt,
+      {
+        inlineData: {
+          mimeType: mimeType,
+          data: base64Data,
         },
-      ],
-      config: sharedAiConfig,
-    });
-
-    return JSON.parse(aiResponse.text);
+      },
+    ]);
   } catch (error) {
     console.error("AI Generation Error details:", error);
     throw new Error("Failed to extract data and build itinerary via AI.");
@@ -126,13 +158,7 @@ exports.generateItineraryFromPrompt = async (userPrompt) => {
       4. Provide relevant fallback strings for "extractedDetails" (e.g., type: "Custom Prompt", confirmationNumber: "N/A").
     `;
 
-    const aiResponse = await ai.models.generateContent({
-      model: "gemini-2.5-flash", // Reverted to 2.5-flash to align with your setup
-      contents: structuralInstruction,
-      config: sharedAiConfig,
-    });
-
-    return JSON.parse(aiResponse.text);
+    return await generateWithFallback(structuralInstruction);
   } catch (error) {
     console.error("AI Text Prompt Synthesis Error:", error);
     throw new Error(
