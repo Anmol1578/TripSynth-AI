@@ -12,20 +12,28 @@ const app = express();
 // Connect to MongoDB with automatic retry (prevents cold-start exit 1 crashes)
 connectDB();
 
-// CORS configuration
+// CORS configuration (supports comma-separated FRONTEND_URL and strips trailing slashes)
+const normalizeOrigin = (url) => (url ? url.trim().replace(/\/+$/, "") : "");
+
+const envOrigins = (process.env.FRONTEND_URL || "")
+  .split(",")
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:3000",
-  process.env.FRONTEND_URL,
-].filter(Boolean);
+  ...envOrigins,
+];
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const normalized = normalizeOrigin(origin);
+      if (!origin || allowedOrigins.includes(normalized)) {
         callback(null, true);
       } else {
-        callback(new Error("Blocked by CORS Policy"));
+        callback(new Error(`Blocked by CORS Policy: ${origin}`));
       }
     },
     credentials: true,

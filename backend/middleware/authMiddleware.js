@@ -18,6 +18,11 @@ const protect = async (req, res, next) => {
 
       // Fetch user from DB and attach to the req object (excluding password hash)
       req.user = await User.findById(decoded.id).select("-password");
+      if (!req.user) {
+        return res
+          .status(401)
+          .json({ message: "Not authorized, user no longer exists" });
+      }
 
       return next(); // Move forward to the controller
     } catch (error) {

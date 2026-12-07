@@ -1,35 +1,57 @@
-# TripSynth — AI Travel Itinerary Planner
+<div align="center">
 
-**TripSynth** is a full-stack MERN + Gemini AI travel planning studio that turns either a natural-language trip prompt or an uploaded booking confirmation (flight ticket, hotel voucher, or PDF/image) into a structured, shareable day-by-day itinerary.
+# TripSynth
+
+### AI Travel Itinerary Planner &amp; Booking Synthesizer
+
+Turn natural-language trip ideas or flight and hotel confirmations into structured, shareable day-by-day itineraries.
+
+<p>
+  <img src="https://img.shields.io/badge/React-19-18181B?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/Vite-8-18181B?style=flat-square&logo=vite&logoColor=646CFF" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-18181B?style=flat-square&logo=tailwindcss&logoColor=06B6D4" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/Node.js-20+-0D6E6E?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 20+" />
+  <img src="https://img.shields.io/badge/Express-5-0D6E6E?style=flat-square&logo=express&logoColor=white" alt="Express 5" />
+  <img src="https://img.shields.io/badge/MongoDB-Atlas-0D6E6E?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB Atlas" />
+  <img src="https://img.shields.io/badge/Gemini_AI-Multimodal-0D6E6E?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini AI" />
+</p>
+
+<p>
+  <a href="#features">Features</a> &nbsp;·&nbsp;
+  <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
+  <a href="#project-structure">Structure</a> &nbsp;·&nbsp;
+  <a href="#api-reference">API</a> &nbsp;·&nbsp;
+  <a href="#local-setup">Local Setup</a> &nbsp;·&nbsp;
+  <a href="#deployment-render">Deployment</a>
+</p>
+
+</div>
 
 ---
 
 ## Features
 
-- **Dual AI Synthesis**
-  - **Prompt-to-Itinerary:** Describe your destination, pace, and interests (or pick from quick destination ideas) to generate a day-by-day plan and tailored packing checklist.
-  - **Booking PDF & Image Extraction:** Upload flight tickets, hotel vouchers, or confirmation screenshots (PDF, PNG, JPG up to 5 MB) via Cloudinary + Gemini multimodal parsing to extract confirmation numbers, dates, and travel timelines.
-  - **Resilient AI Fallback:** Automatic retry and model fallback (`gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemini-2.0-flash`) during transient API demand spikes.
-- **Editorial Light-Mode Workspace**
-  - Warm alabaster (`#FAF9F6`) and ocean teal (`#0D6E6E`) design with `Instrument Serif` + `Plus Jakarta Sans` typography and an animated cartographic flight-route backdrop.
-  - Searchable and sortable trip library with live trip, day, and booking counters.
-- **Interactive Itinerary & Exports**
-  - Interactive packing checklist with completion tracking.
-  - One-click **Copy share link** (`/itinerary/share/:token`), **Add to calendar (`.ics`)** export, and print-ready **PDF** layout.
-- **Production-Ready Backend**
-  - JWT authentication with `bcryptjs` password hashing and CORS origin whitelisting.
-  - Automatic MongoDB connection retry with exponential backoff and a `/health` endpoint for Render monitoring.
+| Capability | Description |
+| :--- | :--- |
+| **Prompt-to-Itinerary** | Describe your destination, pace, and interests (or start from quick destination ideas) to generate a complete day-by-day schedule and packing list. |
+| **Booking PDF &amp; Image Parsing** | Upload flight tickets, boarding passes, or hotel vouchers (`PDF`, `PNG`, `JPG` up to `5 MB`) via Cloudinary and extract confirmation codes, dates, and timelines. |
+| **Resilient Gemini Fallback** | Automatic retry and model fallback (`gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemini-2.0-flash`) to handle transient API demand spikes. |
+| **Editorial Light-Mode UI** | Warm alabaster (`#FAF9F6`) and ocean teal (`#0D6E6E`) interface with `Instrument Serif` + `Plus Jakarta Sans` typography and an animated cartographic route backdrop. |
+| **Interactive &amp; Export-Ready** | Check off packing items live, copy public share links (`/itinerary/share/:token`), export `.ics` calendar events, or print clean PDFs. |
+| **Hardened Production Backend** | JWT authentication, `bcryptjs` password hashing, CORS origin whitelisting, `/health` probe, and exponential-backoff MongoDB connection retries. |
 
 ---
 
-## Tech Stack
+## Architecture
 
-| Layer          | Technologies                                              |
-| :------------- | :-------------------------------------------------------- |
-| **Frontend**   | React 19, Vite 8, Tailwind CSS v4, React Router v7, Axios |
-| **Backend**    | Node.js (`>=20`), Express 5, Mongoose 9, JWT, Bcrypt.js   |
-| **AI & Media** | Google Gemini API (`@google/genai`), Cloudinary, Multer   |
-| **Database**   | MongoDB Atlas                                             |
+```mermaid
+flowchart LR
+  Client["React 19 + Vite + Tailwind v4"] -->|JWT + JSON / FormData| API["Express 5 API"]
+  API --> Auth["Auth Middleware & Bcrypt"]
+  API --> Cloud["Cloudinary (PDF / Image Storage)"]
+  API --> AI["Gemini AI (2.5 Flash -> Lite -> 2.0 Fallback)"]
+  API --> DB["MongoDB Atlas (Mongoose 9)"]
+```
 
 ---
 
@@ -38,53 +60,60 @@
 ```text
 travel-ai-itinerary/
 ├── backend/
-│   ├── config/          # MongoDB retry connection & Cloudinary upload config
-│   ├── controllers/     # Auth & itinerary request handlers
-│   ├── middleware/      # JWT route protection
+│   ├── config/          # MongoDB retry connector & Cloudinary storage rules
+│   ├── controllers/     # Auth & itinerary business logic
+│   ├── middleware/      # JWT verification & deleted-user guard
 │   ├── models/          # Mongoose User & Itinerary schemas
-│   ├── routes/          # /api/auth and /api/itinerary routers
-│   ├── utils/           # Gemini AI synthesis & fallback engine
-│   ├── .npmrc           # legacy-peer-deps=true for Render installs
-│   └── server.js        # Express app, /health check, and keep-alive
+│   ├── routes/          # /api/auth and /api/itinerary endpoints
+│   ├── utils/           # Gemini multimodal parser & fallback engine
+│   ├── .npmrc           # legacy-peer-deps=true for clean cloud installs
+│   └── server.js        # Express server, CORS, /health check, and keep-alive
 └── frontend/
     ├── public/          # Custom TripSynth SVG favicon
     └── src/
         ├── components/  # BrandMark, Navbar, Footer, AuthShowcase, TravelBackdrop
-        ├── context/     # AuthContext (JWT session state)
+        ├── context/     # AuthContext for JWT session persistence
         ├── pages/       # Login, Register, Dashboard, ViewItinerary
-        └── services/    # Axios client with automatic auth header injection
+        └── services/    # Axios client with automatic Bearer token injection
 ```
 
 ---
 
 ## API Reference
 
-### Health
+<details>
+<summary><strong>Health &amp; Authentication Endpoints</strong></summary>
 
-| Method | Endpoint  | Description                                        |
-| :----- | :-------- | :------------------------------------------------- |
-| `GET`  | `/`       | Basic API status check                             |
-| `GET`  | `/health` | Returns server uptime and MongoDB connection state |
+| Method | Endpoint | Auth | Description | Payload |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/` | Public | Basic API status check | — |
+| `GET` | `/health` | Public | Server uptime and MongoDB connection state | — |
+| `POST` | `/api/auth/register` | Public | Register a new user account | `{ name, email, password }` |
+| `POST` | `/api/auth/login` | Public | Authenticate user and issue 7-day JWT | `{ email, password }` |
 
-### Authentication
+</details>
 
-| Method | Endpoint             | Description                      | Body                        |
-| :----- | :------------------- | :------------------------------- | :-------------------------- |
-| `POST` | `/api/auth/register` | Create a new user account        | `{ name, email, password }` |
-| `POST` | `/api/auth/login`    | Authenticate user and return JWT | `{ email, password }`       |
+<details open>
+<summary><strong>Itinerary Endpoints</strong></summary>
 
-### Itineraries
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/itinerary/generate-prompt` | `Bearer <token>` | Synthesize an itinerary from `{ title, prompt }` |
+| `POST` | `/api/itinerary/upload` | `Bearer <token>` | Parse an uploaded `document` (`multipart/form-data`, max `5 MB`) |
+| `GET` | `/api/itinerary/history` | `Bearer <token>` | Retrieve all saved itineraries for the authenticated user |
+| `GET` | `/api/itinerary/share/:token` | Public | Fetch a read-only shared itinerary by its share token |
 
-| Method | Endpoint                         | Auth       | Description                                                 |
-| :----- | :------------------------------- | :--------- | :---------------------------------------------------------- |
-| `POST` | `/api/itinerary/generate-prompt` | Bearer JWT | Generate itinerary from `{ title, prompt }`                 |
-| `POST` | `/api/itinerary/upload`          | Bearer JWT | Parse uploaded `document` (`multipart/form-data`, max 5 MB) |
-| `GET`  | `/api/itinerary/history`         | Bearer JWT | Fetch all itineraries for the signed-in user                |
-| `GET`  | `/api/itinerary/share/:token`    | Public     | Fetch a shared itinerary by token                           |
+</details>
 
 ---
 
 ## Local Setup
+
+### Prerequisites
+- **Node.js** `>= 20.0.0`
+- **MongoDB Atlas** cluster URI
+- **Google Gemini** API key
+- **Cloudinary** account credentials
 
 ### 1. Clone the repository
 
@@ -93,7 +122,7 @@ git clone https://github.com/Anmol1578/Travel-AI-Itinerary.git
 cd Travel-AI-Itinerary
 ```
 
-### 2. Configure and start the Backend
+### 2. Backend Setup
 
 ```bash
 cd backend
@@ -105,7 +134,7 @@ Create `backend/.env`:
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_atlas_connection_string
-JWT_SECRET=your_jwt_secret
+JWT_SECRET=your_random_64_char_secret
 GEMINI_API_KEY=your_gemini_api_key
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
@@ -113,26 +142,26 @@ CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 FRONTEND_URL=http://localhost:5173
 ```
 
-Start the development server:
+Start the API server:
 
 ```bash
 npm run dev
 ```
 
-### 3. Configure and start the Frontend
+### 3. Frontend Setup
 
 ```bash
 cd ../frontend
 npm install
 ```
 
-Create `frontend/.env` (optional locally—defaults to `http://localhost:5000/api`):
+Create `frontend/.env` *(optional locally — defaults to `http://localhost:5000/api`)*:
 
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api
 ```
 
-Start Vite:
+Start the Vite dev server:
 
 ```bash
 npm run dev
@@ -140,7 +169,18 @@ npm run dev
 
 ---
 
-## Deployment Notes (Render)
+## Deployment (Render)
 
-- **Backend Web Service:** Root directory `backend`, Build Command `npm install`, Start Command `npm start`. Add all environment variables from `backend/.env` plus `BACKEND_URL` (optional self-ping keep-alive) in Render's **Environment** tab, and allow `0.0.0.0/0` in MongoDB Atlas **Network Access**.
-- **Frontend Static Site:** Root directory `frontend`, Build Command `npm install && npm run build`, Publish Directory `dist`, with `VITE_API_BASE_URL` pointing to your Render backend `/api` URL and a rewrite rule (`/*` → `/index.html`).
+### Backend Web Service
+- **Root Directory:** `backend`
+- **Build Command:** `npm install`
+- **Start Command:** `npm start`
+- **Health Check Path:** `/health`
+- **Environment Variables:** Set all keys from `backend/.env` (with `FRONTEND_URL` pointing to your Render Static Site URL and optional `BACKEND_URL` for keep-alive). Ensure MongoDB Atlas **Network Access** permits `0.0.0.0/0`.
+
+### Frontend Static Site
+- **Root Directory:** `frontend`
+- **Build Command:** `npm install && npm run build`
+- **Publish Directory:** `dist`
+- **Environment Variable:** `VITE_API_BASE_URL=https://<your-backend-service>.onrender.com/api`
+- **Redirects / Rewrites:** Add a **Rewrite** rule `/*` → `/index.html` for client-side routing.
