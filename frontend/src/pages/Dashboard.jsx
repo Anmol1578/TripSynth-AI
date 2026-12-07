@@ -1,29 +1,56 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import API from "../services/api";
+import BrandMark from "../components/BrandMark";
+
+const QUICK_IDEAS = [
+  {
+    label: "Tokyo & Kyoto · 5d",
+    title: "Tokyo & Kyoto Cultural Escape",
+    prompt:
+      "5-day trip split between Tokyo and Kyoto: specialty coffee, temples at dawn, Tsukiji street food, a day trip to Arashiyama, and hidden izakayas.",
+  },
+  {
+    label: "Amalfi Coast · 4d",
+    title: "Amalfi Coast & Capri",
+    prompt:
+      "4-day coastal itinerary from Positano to Ravello and Capri: cliffside walks, boat charter, lemon grove lunch, and sunset aperitivo spots.",
+  },
+  {
+    label: "Swiss Alps · 6d",
+    title: "Swiss Alps Scenic Rail",
+    prompt:
+      "6-day scenic train journey from Zurich to Lucerne, Interlaken, and Zermatt with alpine ridge hikes, lake cruises, and mountain cafés.",
+  },
+  {
+    label: "Lisbon · 3d",
+    title: "Lisbon Weekend",
+    prompt:
+      "3-day food and architecture weekend in Lisbon: Alfama viewpoints, Pastéis de Belém, Sintra day trip, and Time Out Market.",
+  },
+];
 
 const Dashboard = () => {
   const { logout, user } = useAuth();
   const navigate = useNavigate();
 
-  // Application States
   const [itineraries, setItineraries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [validationError, setValidationError] = useState("");
 
-  // ✨ AI Generation States (Split Core Architectures)
-  const [tripTitle, setTripTitle] = useState("Custom AI Strategy");
+  // Mode: "prompt" | "upload"
+  const [plannerMode, setPlannerMode] = useState("prompt");
+  const [tripTitle, setTripTitle] = useState("");
   const [aiPrompt, setAiPrompt] = useState("");
   const [file, setFile] = useState(null);
   const [isDragActive, setIsDragActive] = useState(false);
 
-  // Search & Filter States
+  // Search & Sort
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("newest");
 
-  // Fetch saved user trips on load
   useEffect(() => {
     const fetchUserTrips = async () => {
       try {
@@ -44,7 +71,6 @@ const Dashboard = () => {
     fetchUserTrips();
   }, []);
 
-  // Handle Drag Events for File Upload
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -55,28 +81,27 @@ const Dashboard = () => {
     }
   };
 
-  // Handle Drop Event
   const handleDrop = (e) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragActive(false);
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       setFile(e.dataTransfer.files[0]);
+      setValidationError("");
     }
   };
 
-  // Handle File Input Selection
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       setFile(e.target.files[0]);
+      setValidationError("");
     }
   };
 
-  // Execution Pipeline 1: Document Parsing Engine
   const handleExecuteFileParsing = async (e) => {
     e.preventDefault();
     if (!file) {
-      setValidationError("Please drop or upload a voucher document first.");
+      setValidationError("Please choose or drop a PDF or image booking file.");
       return;
     }
 
@@ -85,9 +110,8 @@ const Dashboard = () => {
       setValidationError("");
 
       const formData = new FormData();
-      // ✨ FIXED: Key changed from "file" to "document" to match backend expectations!
       formData.append("document", file);
-      formData.append("title", "Extracted Asset Log");
+      formData.append("title", tripTitle.trim() || "Imported Trip");
 
       const response = await API.post("/itinerary/upload", formData, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -102,19 +126,20 @@ const Dashboard = () => {
     } catch (err) {
       console.error("Document Pipeline Error:", err);
       setValidationError(
-        err.response?.data?.message || "Failed to process document voucher.",
+        err.response?.data?.message ||
+          err.response?.data?.error ||
+          "Could not extract itinerary from that file.",
       );
     } finally {
       setUploading(false);
     }
   };
 
-  // Execution Pipeline 2: Pure Text Prompt Synthesis Engine
   const handleExecutePromptSynthesis = async (e) => {
     e.preventDefault();
     if (!aiPrompt.trim()) {
       setValidationError(
-        "Please select a quick generator or enter custom synthesis parameters.",
+        "Describe where you want to go or pick a trip idea below.",
       );
       return;
     }
@@ -124,7 +149,7 @@ const Dashboard = () => {
       setValidationError("");
 
       const response = await API.post("/itinerary/generate-prompt", {
-        title: tripTitle.trim(),
+        title: tripTitle.trim() || "Custom Trip",
         prompt: aiPrompt.trim(),
       });
 
@@ -138,16 +163,16 @@ const Dashboard = () => {
       console.error("AI Generation Engine Failure:", err);
       setValidationError(
         err.response?.data?.message ||
-          "Failed to process directive via Gemini.",
+          err.response?.data?.error ||
+          "Failed to generate itinerary. Please try again.",
       );
     } finally {
       setUploading(false);
     }
   };
 
-  // Compute Live Metrics Aggregations
+  // Metrics
   const totalTrips = itineraries.length;
-
   const totalDaysMapped = itineraries.reduce((sum, item) => {
     const plan = item.structuredPlan || item;
     const dayCount =
@@ -170,16 +195,14 @@ const Dashboard = () => {
     return !!(confirmation && confirmation !== "N/A");
   }).length;
 
-  // Filter & Sort Logic Pipelines
   const filteredItineraries = itineraries
     .filter((item) => {
       const plan = item.structuredPlan || item;
       const details = item.extractedDetails || plan.extractedDetails || {};
-
       const titleMatch = (
         item.title ||
         plan.tripName ||
-        "My Generated Trip"
+        "Untitled Trip"
       ).toLowerCase();
       const typeMatch = (details.type || "").toLowerCase();
       const confMatch = (details.confirmationNumber || "").toLowerCase();
@@ -192,229 +215,233 @@ const Dashboard = () => {
       );
     })
     .sort((a, b) => {
-      if (sortBy === "newest")
+      if (sortBy === "newest") {
         return (
-          new Date(b.createdAt || Date.now()) -
-          new Date(a.createdAt || Date.now())
+          new Date(b.createdAt || 0) -
+          new Date(a.createdAt || 0)
         );
-      if (sortBy === "oldest")
+      }
+      if (sortBy === "oldest") {
         return (
-          new Date(a.createdAt || Date.now()) -
-          new Date(b.createdAt || Date.now())
+          new Date(a.createdAt || 0) -
+          new Date(b.createdAt || 0)
         );
+      }
       return 0;
     });
 
   return (
-    <div className="min-h-screen bg-slate-950 font-sans text-slate-100 selection:bg-indigo-500/30 selection:text-indigo-200 antialiased relative overflow-x-hidden">
-      <style>{`
-        .spline-flight-element {
-          offset-path: path('M -40,160 C 40,60 120,20 200,80 C 280,140 360,140 440,40');
-          offset-rotate: 0deg;
-          animation: spline-travel 3.2s infinite cubic-bezier(0.45, 0.05, 0.55, 0.95);
-        }
-        @keyframes spline-travel {
-          0% { offset-distance: 0%; opacity: 0; scale: 0.7; }
-          10% { opacity: 1; }
-          90% { opacity: 1; }
-          100% { offset-distance: 100%; opacity: 0; scale: 1.1; }
-        }
-        @keyframes pulse-radar {
-          0% { transform: scale(0.95); opacity: 0.3; }
-          50% { opacity: 0.6; }
-          100% { transform: scale(1.05); opacity: 0.1; }
-        }
-      `}</style>
-
-      {/* Generation Loader Screen Overlay */}
+    <div className="min-h-screen bg-[#FAF9F6] text-[#18181B]">
+      {/* Calm Generation Overlay */}
       {uploading && (
-        <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-xl z-50 flex flex-col items-center justify-center p-6 select-none">
-          <div className="relative w-full max-w-md h-56 flex flex-col items-center justify-center border border-slate-900 bg-slate-950/40 rounded-3xl p-6 shadow-2xl overflow-hidden">
-            <svg
-              className="absolute inset-0 w-full h-full text-slate-900 stroke-current"
-              viewBox="0 0 400 200"
-              fill="none"
-            >
-              <circle
-                cx="200"
-                cy="90"
-                r="80"
-                strokeWidth="0.5"
-                className="text-slate-900/40"
-              />
-              <circle
-                cx="200"
-                cy="90"
-                r="50"
-                strokeWidth="0.5"
-                strokeDasharray="3,6"
-                className="text-slate-900/30 animate-[spin_40s_linear_infinite]"
-              />
-              <circle
-                cx="200"
-                cy="90"
-                r="110"
-                strokeWidth="0.5"
-                className="text-indigo-500/[0.02]"
-                style={{ animation: "pulse-radar 3s infinite ease-in-out" }}
-              />
-              <path
-                d="M -40,160 C 40,60 120,20 200,80 C 280,140 360,140 440,40"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeDasharray="4,6"
-                className="text-indigo-500/[0.08]"
-              />
-            </svg>
-            <div className="absolute inset-0 pointer-events-none">
-              <div className="spline-flight-element absolute w-10 h-10 flex items-center justify-center text-indigo-400 filter drop-shadow-[0_0_15px_rgba(99,102,241,0.6)]">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="w-8 h-8 transform rotate-90"
-                >
-                  <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L14 19v-5.5l8 2.5z" />
-                </svg>
-              </div>
-            </div>
-            <div className="mt-auto text-center space-y-1.5 relative z-10">
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-indigo-500/5 border border-indigo-500/10 font-mono text-[9px] font-bold text-indigo-400 uppercase tracking-widest animate-pulse">
-                Telemetry Link Secure
-              </div>
-              <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-200">
-                AI Synthesizer Routing
+        <div className="fixed inset-0 bg-[#FAF9F6]/85 backdrop-blur-md z-50 flex items-center justify-center p-6">
+          <div className="bg-white border border-[#E6E1D6] rounded-2xl p-8 max-w-sm w-full text-center shadow-[0_20px_50px_-15px_rgba(24,24,27,0.12)] space-y-4">
+            <div className="mx-auto h-10 w-10 rounded-full border-2 border-[#E4E4E7] border-t-[#0D6E6E] animate-spin" />
+            <div className="space-y-1">
+              <h3 className="font-serif text-2xl text-[#18181B]">
+                Crafting your itinerary
               </h3>
-              <p className="text-[11px] text-slate-500 font-medium max-w-xs mx-auto">
-                Travel is compiling your variables and documents into clean
-                code...
+              <p className="text-xs text-[#71717A] leading-relaxed">
+                Organizing daily stops, timing, and packing essentials...
               </p>
             </div>
           </div>
         </div>
       )}
 
-      {/* Glow Effects */}
-      <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute top-[20%] right-[-10%] w-[40vw] h-[40vw] bg-violet-600/10 rounded-full blur-[120px] pointer-events-none"></div>
-
-      {/* Navbar Header */}
-      <header className="bg-slate-950/70 backdrop-blur-xl border-b border-slate-900 sticky top-0 z-50 px-4 sm:px-6 py-4 flex justify-between items-center">
-        <div className="flex items-center space-x-3">
-          <div className="h-9 w-9 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
-            <span className="text-white font-black text-lg tracking-tight">
-              ✈
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-[#EAE6DD]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <BrandMark size="sm" />
+            <span className="font-semibold text-base tracking-tight text-[#18181B]">
+              Wayfarer
             </span>
           </div>
-          <div>
-            <h1 className="text-sm sm:text-md font-bold text-slate-50 tracking-tight flex items-center gap-2">
-              Travel AI Workspace{" "}
-              <span className="text-[10px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded-md font-mono border border-indigo-500/20">
-                v2.5
+
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E7E2D8] text-xs text-[#57534E]">
+              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+              <span className="truncate max-w-[180px]">
+                {user?.name || user?.email || "Traveler"}
               </span>
-            </h1>
+            </div>
+            <button
+              onClick={logout}
+              className="px-3 py-1.5 text-xs font-medium text-[#57534E] hover:text-[#18181B] bg-white hover:bg-[#F4F1EA] border border-[#E7E2D8] rounded-lg transition cursor-pointer"
+            >
+              Sign out
+            </button>
           </div>
-        </div>
-        <div className="flex items-center space-x-4">
-          <div className="text-right hidden sm:block">
-            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-              Active Terminal
-            </p>
-            <p className="text-xs font-medium text-slate-300">
-              {user?.email || "explorer@ai-travel.internal"}
-            </p>
-          </div>
-          <button
-            onClick={logout}
-            className="px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-rose-400 bg-slate-900/50 hover:bg-rose-950/30 rounded-lg transition-all border border-slate-800 hover:border-rose-900/50 cursor-pointer"
-          >
-            Sign Out
-          </button>
         </div>
       </header>
 
-      {/* Viewport Dashboard Content */}
-      <main className="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 relative z-10">
-        {/* Metrics Displays */}
-        {/* ... component stats layout ... */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-          <div className="bg-slate-900/40 backdrop-blur-md p-5 rounded-2xl border border-slate-800/80 shadow-xs flex items-center space-x-4 group hover:border-slate-700/80 transition-all duration-300">
-            <div className="text-2xl bg-indigo-500/10 text-indigo-400 p-2.5 rounded-xl border border-indigo-500/10">
-              🗺️
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Total Timelines
-              </p>
-              <h3 className="text-xl font-bold text-slate-100 mt-0.5 tracking-tight">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+        {/* Editorial Header + Compact Stats */}
+        <section className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#EAE6DD]">
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#0D6E6E]">
+              Trip Studio
+            </p>
+            <h1 className="font-serif text-3xl sm:text-4xl text-[#18181B] tracking-tight">
+              Where are you heading next{user?.name ? `, ${user.name.split(" ")[0]}` : ""}?
+            </h1>
+            <p className="text-sm text-[#71717A]">
+              Generate a tailored day-by-day plan or turn a booking confirmation into a clean itinerary.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <div className="bg-white border border-[#E7E2D8] rounded-xl px-4 py-2.5 min-w-[92px]">
+              <p className="text-[11px] font-medium text-[#71717A]">Trips</p>
+              <p className="text-lg font-semibold text-[#18181B] mt-0.5">
                 {totalTrips}
-              </h3>
-            </div>
-          </div>
-          <div className="bg-slate-900/40 backdrop-blur-md p-5 rounded-2xl border border-slate-800/80 shadow-xs flex items-center space-x-4 group hover:border-slate-700/80 transition-all duration-300">
-            <div className="text-2xl bg-violet-500/10 text-violet-400 p-2.5 rounded-xl border border-violet-500/10">
-              📅
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Total Days Mapped
               </p>
-              <h3 className="text-xl font-bold text-slate-100 mt-0.5 tracking-tight">
+            </div>
+            <div className="bg-white border border-[#E7E2D8] rounded-xl px-4 py-2.5 min-w-[92px]">
+              <p className="text-[11px] font-medium text-[#71717A]">Days</p>
+              <p className="text-lg font-semibold text-[#18181B] mt-0.5">
                 {totalDaysMapped}
-              </h3>
-            </div>
-          </div>
-          <div className="bg-slate-900/40 backdrop-blur-md p-5 rounded-2xl border border-slate-800/80 shadow-xs flex items-center space-x-4 group hover:border-slate-700/80 transition-all duration-300">
-            <div className="text-2xl bg-emerald-500/10 text-emerald-400 p-2.5 rounded-xl border border-emerald-500/10">
-              🎟️
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Extracted Vouchers
               </p>
-              <h3 className="text-xl font-bold text-slate-100 mt-0.5 tracking-tight">
+            </div>
+            <div className="bg-white border border-[#E7E2D8] rounded-xl px-4 py-2.5 min-w-[92px]">
+              <p className="text-[11px] font-medium text-[#71717A]">Bookings</p>
+              <p className="text-lg font-semibold text-[#18181B] mt-0.5">
                 {extractedVouchers}
-              </h3>
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Dashboard Operational Split Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
-          {/* 🛠️ LEFT SIDEBAR: Split Operations Deck */}
-          <section className="space-y-6 lg:sticky lg:top-24">
-            {/* Global Errors Panel */}
+        {/* Main 2-Column Workspace */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Unified Trip Creator */}
+          <section className="lg:col-span-5 lg:sticky lg:top-24 bg-white border border-[#E6E1D6] rounded-2xl p-5 sm:p-6 shadow-[0_6px_24px_-12px_rgba(24,24,27,0.06)] space-y-5">
+            {/* Segmented Control */}
+            <div className="grid grid-cols-2 p-1 bg-[#F4F1EA] rounded-xl border border-[#EAE5DC]">
+              <button
+                type="button"
+                onClick={() => {
+                  setPlannerMode("prompt");
+                  setValidationError("");
+                }}
+                className={`py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                  plannerMode === "prompt"
+                    ? "bg-white text-[#18181B] shadow-xs"
+                    : "text-[#71717A] hover:text-[#18181B]"
+                }`}
+              >
+                Describe a trip
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlannerMode("upload");
+                  setValidationError("");
+                }}
+                className={`py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                  plannerMode === "upload"
+                    ? "bg-white text-[#18181B] shadow-xs"
+                    : "text-[#71717A] hover:text-[#18181B]"
+                }`}
+              >
+                Upload booking
+              </button>
+            </div>
+
             {validationError && (
-              <div className="bg-rose-500/10 border border-rose-500/20 px-4 py-3 rounded-xl flex items-center space-x-2.5">
-                <span className="text-sm shrink-0">⚠️</span>
-                <p className="text-xs text-rose-400 font-medium leading-relaxed">
-                  {validationError}
-                </p>
+              <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]">
+                {validationError}
               </div>
             )}
 
-            {/* 📦 SEPARATE BOX 1: File Analysis Core */}
-            <div className="bg-slate-900/30 backdrop-blur-md p-5 sm:p-6 rounded-2xl border border-slate-800/80 shadow-xs space-y-4">
-              <div>
-                <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
-                  || Document Extraction
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Parse live reservation confirmations or flight structures.
-                </p>
-              </div>
+            {plannerMode === "prompt" ? (
+              <form
+                onSubmit={handleExecutePromptSynthesis}
+                className="space-y-4"
+              >
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#3F3F46]">
+                    Trip title
+                  </label>
+                  <input
+                    type="text"
+                    value={tripTitle}
+                    onChange={(e) => setTripTitle(e.target.value)}
+                    placeholder="e.g., Autumn in Kyoto"
+                    className="w-full rounded-xl bg-[#FAF9F6] border border-[#E4E4E7] px-3.5 py-2.5 text-sm text-[#18181B] placeholder:text-[#A1A1AA] focus:outline-none focus:bg-white focus:border-[#0D6E6E] focus:ring-2 focus:ring-[#0D6E6E]/10 transition"
+                  />
+                </div>
 
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#3F3F46]">
+                    What kind of trip are you planning?
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    placeholder="5 days in Kyoto and Osaka, slow mornings, specialty coffee, local food markets, and one day trip..."
+                    className="w-full rounded-xl bg-[#FAF9F6] border border-[#E4E4E7] px-3.5 py-2.5 text-sm text-[#18181B] placeholder:text-[#A1A1AA] focus:outline-none focus:bg-white focus:border-[#0D6E6E] focus:ring-2 focus:ring-[#0D6E6E]/10 transition resize-none"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-[11px] font-medium text-[#71717A]">
+                    Quick ideas
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_IDEAS.map((idea) => (
+                      <button
+                        key={idea.label}
+                        type="button"
+                        onClick={() => {
+                          setTripTitle(idea.title);
+                          setAiPrompt(idea.prompt);
+                          setValidationError("");
+                        }}
+                        className="px-2.5 py-1 rounded-full bg-[#FAF9F6] hover:bg-[#F2EFE9] border border-[#E6E1D6] text-[11px] font-medium text-[#3F3F46] transition cursor-pointer"
+                      >
+                        {idea.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={uploading || !aiPrompt.trim()}
+                  className="w-full rounded-xl bg-[#0D6E6E] hover:bg-[#095757] disabled:opacity-50 text-white font-semibold text-sm py-2.5 px-4 transition shadow-xs cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Generate itinerary
+                </button>
+              </form>
+            ) : (
               <form onSubmit={handleExecuteFileParsing} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#3F3F46]">
+                    Trip title (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={tripTitle}
+                    onChange={(e) => setTripTitle(e.target.value)}
+                    placeholder="e.g., Lisbon Flight & Hotel"
+                    className="w-full rounded-xl bg-[#FAF9F6] border border-[#E4E4E7] px-3.5 py-2.5 text-sm text-[#18181B] placeholder:text-[#A1A1AA] focus:outline-none focus:bg-white focus:border-[#0D6E6E] focus:ring-2 focus:ring-[#0D6E6E]/10 transition"
+                  />
+                </div>
+
                 <div
                   onDragEnter={handleDrag}
                   onDragOver={handleDrag}
                   onDragLeave={handleDrag}
                   onDrop={handleDrop}
-                  className={`border-2 border-dashed rounded-xl p-4 text-center transition-all relative cursor-pointer ${
+                  className={`relative rounded-xl border-2 border-dashed p-6 text-center transition cursor-pointer ${
                     isDragActive
-                      ? "border-indigo-500 bg-indigo-500/5"
+                      ? "border-[#0D6E6E] bg-[#0D6E6E]/5"
                       : file
-                        ? "border-emerald-500/50 bg-emerald-500/[0.02]"
-                        : "border-slate-800 hover:border-slate-700 bg-slate-950/40"
+                        ? "border-[#0D6E6E]/50 bg-[#F0FDF4]/60"
+                        : "border-[#E4E4E7] hover:border-[#D4D4D8] bg-[#FAF9F6]"
                   }`}
                 >
                   <input
@@ -425,16 +452,31 @@ const Dashboard = () => {
                     accept=".pdf,image/*"
                   />
                   <div className="space-y-1.5 pointer-events-none">
-                    <div className="text-xl">{file ? "📄" : "📥"}</div>
-                    <p className="text-xs font-semibold text-slate-200">
-                      {file ? file.name : "Upload Ticket Voucher PDF or Image"}
+                    <div className="mx-auto h-10 w-10 rounded-full bg-white border border-[#E6E1D6] flex items-center justify-center text-[#0D6E6E]">
+                      <svg
+                        className="w-5 h-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                    </div>
+                    <p className="text-xs font-semibold text-[#18181B]">
+                      {file ? file.name : "Drop flight or hotel PDF / image"}
                     </p>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-[11px] text-[#71717A]">
                       {file
-                        ? `${(file.size / 1024 / 1024).toFixed(2)} MB`
-                        : "Drag file here or click to browse files"}
+                        ? `${(file.size / 1024 / 1024).toFixed(2)} MB · Ready to extract`
+                        : "PDF, PNG, or JPG up to 5 MB"}
                     </p>
                   </div>
+
                   {file && (
                     <button
                       type="button"
@@ -443,9 +485,9 @@ const Dashboard = () => {
                         e.stopPropagation();
                         setFile(null);
                       }}
-                      className="absolute top-2 right-2 text-[10px] bg-slate-900 hover:bg-rose-950 border border-slate-800 hover:border-rose-900/50 text-slate-400 hover:text-rose-400 px-1.5 py-0.5 rounded"
+                      className="absolute top-2.5 right-2.5 text-[11px] font-medium bg-white border border-[#E4E4E7] hover:border-[#FCA5A5] hover:text-[#B91C1C] text-[#52525B] px-2 py-0.5 rounded-md cursor-pointer"
                     >
-                      Clear
+                      Remove
                     </button>
                   )}
                 </div>
@@ -453,278 +495,128 @@ const Dashboard = () => {
                 <button
                   type="submit"
                   disabled={uploading || !file}
-                  className="w-full py-2 px-4 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 disabled:text-slate-600 font-semibold rounded-xl text-xs transition-all tracking-wide flex justify-center items-center space-x-2 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full rounded-xl bg-[#0D6E6E] hover:bg-[#095757] disabled:opacity-50 text-white font-semibold text-sm py-2.5 px-4 transition shadow-xs cursor-pointer disabled:cursor-not-allowed"
                 >
-                  <span>📂</span>
-                  <span>Analyze Booking Vector</span>
+                  Extract &amp; build itinerary
                 </button>
               </form>
-            </div>
-
-            {/* ⚡ SEPARATE BOX 2: Strategic Prompt Core */}
-            <div className="bg-slate-900/30 backdrop-blur-md p-5 sm:p-6 rounded-2xl border border-slate-800/80 shadow-xs space-y-4">
-              <div>
-                <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest font-mono">
-                  || Text Prompt Synthesis
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Generate customized timeline structures using regional
-                  vectors.
-                </p>
-              </div>
-
-              {/* Quick Prompt Presets Matrix Layout */}
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">
-                  Quick Prompt Generators
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    {
-                      label: "🍵 Kyoto Culture",
-                      text: "Map a 4-day culture tour through Kyoto with focus on temples, tea rooms, and historical preservation zones.",
-                    },
-                    {
-                      label: "🍕 Rome Express",
-                      text: "3 days in Rome focusing heavily on authentic local street food, hidden nonna-owned trattorias, and architectural highlights.",
-                    },
-                    {
-                      label: "🏙️ Tokyo Neon",
-                      text: "A rapid 48-hour futuristic immersion in Tokyo focusing on electronics, gaming, and nightlife districts.",
-                    },
-                    {
-                      label: "🏔️ Swiss Alps",
-                      text: "5-day scenic railway itinerary through the Swiss Alps including hiking paths and glacier viewpoints.",
-                    },
-                  ].map((preset, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        setTripTitle(
-                          preset.label.split(" ").slice(1).join(" ") + " Run",
-                        );
-                        setAiPrompt(preset.text);
-                      }}
-                      className="text-[11px] font-medium bg-slate-950 hover:bg-indigo-950/40 text-slate-400 hover:text-indigo-300 border border-slate-800 hover:border-indigo-500/30 px-2.5 py-1 rounded-lg transition-all cursor-pointer"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Custom Input Directives and Action Form */}
-              <form
-                onSubmit={handleExecutePromptSynthesis}
-                className="space-y-4"
-              >
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
-                    Custom Synthesis Directives
-                  </label>
-                  <textarea
-                    value={aiPrompt}
-                    onChange={(e) => {
-                      setAiPrompt(e.target.value);
-                      if (tripTitle === "Custom AI Strategy")
-                        setTripTitle("Custom AI Strategy");
-                    }}
-                    placeholder="Select a generator preset above or type custom parameters here..."
-                    rows={4}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs font-medium placeholder-slate-700 text-slate-100 focus:outline-hidden focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/30 transition-all resize-none leading-relaxed"
-                    required
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={uploading || !aiPrompt.trim()}
-                  className="w-full py-2.5 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:from-slate-900 disabled:to-slate-900 text-white disabled:text-slate-600 font-semibold rounded-xl text-xs transition-all tracking-wide flex justify-center items-center space-x-2 disabled:cursor-not-allowed cursor-pointer shadow-lg shadow-indigo-600/10"
-                >
-                  <span>✨</span>
-                  <span>Generate Strategy Map</span>
-                </button>
-              </form>
-            </div>
+            )}
           </section>
 
-          {/* RIGHT SIDEBAR: History Records Registration Deck */}
-          <section className="lg:col-span-2 space-y-4">
-            <div className="bg-slate-900/30 backdrop-blur-md p-3 rounded-xl border border-slate-800/80 shadow-xs flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-              <div className="relative flex-1">
-                <span className="absolute left-3 top-2.5 text-slate-500 text-xs">
-                  🔍
+          {/* Right: Saved Trips */}
+          <section className="lg:col-span-7 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-[#18181B]">
+                Your itineraries
+                <span className="ml-2 text-xs font-normal text-[#71717A]">
+                  ({filteredItineraries.length})
                 </span>
+              </h2>
+
+              <div className="flex items-center gap-2.5">
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search destination, voucher type, or confirmation code..."
-                  className="w-full pl-8 pr-3 py-1.5 bg-slate-950/50 text-xs text-slate-200 placeholder-slate-600 border border-slate-800 rounded-lg focus:outline-hidden focus:border-slate-700"
+                  placeholder="Search trips or codes..."
+                  className="w-full sm:w-52 rounded-xl bg-white border border-[#E4E4E7] px-3 py-1.5 text-xs text-[#18181B] placeholder:text-[#A1A1AA] focus:outline-none focus:border-[#0D6E6E] transition"
                 />
-              </div>
-              <div className="flex items-center space-x-2 shrink-0 self-end sm:self-auto">
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">
-                  Sort Index
-                </label>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-slate-950/50 text-[11px] font-semibold text-slate-300 border border-slate-800 p-1.5 rounded-lg focus:outline-hidden cursor-pointer hover:border-slate-700 transition-colors"
+                  className="rounded-xl bg-white border border-[#E4E4E7] px-3 py-1.5 text-xs font-medium text-[#3F3F46] focus:outline-none focus:border-[#0D6E6E] cursor-pointer"
                 >
-                  <option value="newest">Recent Actions</option>
-                  <option value="oldest">Historical Archives</option>
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
                 </select>
               </div>
             </div>
 
             {loading ? (
-              <div className="bg-slate-900/20 rounded-xl border border-slate-800/80 p-16 text-center">
-                <div className="animate-spin rounded-full h-6 w-6 border-2 border-indigo-500 border-t-transparent mx-auto mb-4"></div>
-                <p className="text-xs text-slate-500 font-medium font-mono">
-                  Synchronizing workspace record states...
-                </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[1, 2, 3, 4].map((n) => (
+                  <div
+                    key={n}
+                    className="h-40 rounded-2xl bg-white border border-[#EAE6DD] p-5 animate-pulse space-y-3"
+                  >
+                    <div className="h-3 w-20 bg-[#F2EFE9] rounded" />
+                    <div className="h-5 w-3/4 bg-[#F2EFE9] rounded" />
+                    <div className="h-3 w-1/2 bg-[#F2EFE9] rounded" />
+                  </div>
+                ))}
               </div>
             ) : filteredItineraries.length === 0 ? (
-              <div className="bg-slate-900/30 rounded-xl border border-dashed border-slate-800 p-12 text-center shadow-2xl">
-                <span className="text-3xl block filter grayscale opacity-40 mb-3">
-                  🛸
-                </span>
-                <h3 className="text-sm font-bold text-slate-400 tracking-tight">
-                  System Index Empty
-                </h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-                  No tracking vectors matching parameters were resolved on this
-                  profile directory.
+              <div className="bg-white border border-dashed border-[#DFD9CE] rounded-2xl p-10 text-center space-y-2">
+                <p className="font-serif text-2xl text-[#18181B]">
+                  {searchTerm ? "No matching trips" : "No trips planned yet"}
+                </p>
+                <p className="text-xs text-[#71717A] max-w-xs mx-auto leading-relaxed">
+                  {searchTerm
+                    ? "Try clearing your search filter."
+                    : "Use the studio on the left to generate your first itinerary or upload a booking confirmation."}
                 </p>
               </div>
             ) : (
-              <div className="bg-slate-900/20 backdrop-blur-md rounded-xl border border-slate-800/80 shadow-2xl overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-slate-950/40 border-b border-slate-800 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                        <th className="py-3.5 px-4">
-                          Entity & First Milestone
-                        </th>
-                        <th className="py-3.5 px-4 hidden sm:table-cell">
-                          Ticket / Confirmation Info
-                        </th>
-                        <th className="py-3.5 px-4 hidden md:table-cell">
-                          Scope
-                        </th>
-                        <th className="py-3.5 px-4">Compiled</th>
-                        <th className="py-3.5 px-4 text-right">Operation</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-900 text-xs font-medium">
-                      {filteredItineraries.map((item) => {
-                        const plan = item.structuredPlan || item;
-                        const durationText =
-                          item.duration ||
-                          plan.duration ||
-                          `${plan.days?.length || 1} Days`;
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {filteredItineraries.map((item) => {
+                  const plan = item.structuredPlan || item;
+                  const details =
+                    item.extractedDetails || plan.extractedDetails || {};
+                  const title = item.title || plan.tripName || "Untitled Trip";
+                  const daysCount = plan.days?.length || 0;
+                  const duration =
+                    plan.duration ||
+                    (daysCount ? `${daysCount} Days` : "Flexible");
+                  const confirmation =
+                    details.confirmationNumber &&
+                    details.confirmationNumber !== "N/A"
+                      ? details.confirmationNumber
+                      : null;
+                  const createdLabel = item.createdAt
+                    ? new Date(item.createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                      })
+                    : "";
 
-                        const details =
-                          item.extractedDetails || plan.extractedDetails || {};
-                        const confirmation =
-                          details.confirmationNumber &&
-                          details.confirmationNumber !== "N/A"
-                            ? details.confirmationNumber
-                            : null;
-                        const typeLabel =
-                          details.type && details.type !== "Booking Document"
-                            ? details.type
-                            : "AI Generated";
-                        const ticketName =
-                          item.title ||
-                          item.destination ||
-                          plan.tripName ||
-                          "Unlabeled Reservation";
+                  return (
+                    <button
+                      key={item._id || item.shareToken}
+                      type="button"
+                      onClick={() =>
+                        navigate(`/itinerary/share/${item.shareToken}`)
+                      }
+                      className="group text-left bg-white hover:border-[#0D6E6E]/50 border border-[#E6E1D6] rounded-2xl p-5 transition-all hover:shadow-[0_12px_30px_-14px_rgba(13,110,110,0.18)] flex flex-col justify-between gap-4 cursor-pointer"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FAF9F6] border border-[#E7E2D8] text-[11px] font-medium text-[#57534E]">
+                            {duration}
+                          </span>
+                          {confirmation && (
+                            <span className="font-mono text-[11px] text-[#0D6E6E] bg-[#0D6E6E]/8 px-2 py-0.5 rounded-md">
+                              {confirmation}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-serif text-xl text-[#18181B] group-hover:text-[#0D6E6E] transition-colors line-clamp-2">
+                          {title}
+                        </h3>
+                      </div>
 
-                        return (
-                          <tr
-                            key={item._id}
-                            className="hover:bg-slate-800/40 transition-all duration-150 ease-out group"
-                          >
-                            <td className="py-4 px-4 max-w-[160px] sm:max-w-[200px]">
-                              <div className="font-semibold text-slate-200 truncate group-hover:text-indigo-400 transition-colors tracking-tight text-sm">
-                                {ticketName}
-                              </div>
-                              <div className="text-[11px] text-slate-500 truncate mt-0.5 font-normal">
-                                {plan.days?.[0]?.title ||
-                                  plan.days?.[0]?.description ||
-                                  "Multi-stop transit matrix"}
-                              </div>
-                            </td>
-
-                            <td className="py-4 px-4 hidden sm:table-cell whitespace-nowrap">
-                              <div className="space-y-1">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-purple-500/10 text-purple-400 border border-purple-500/20 font-mono">
-                                    {typeLabel}
-                                  </span>
-                                  {confirmation ? (
-                                    <code className="text-slate-300 font-mono text-[11px] bg-slate-950 px-1 py-0.5 rounded border border-slate-800">
-                                      {confirmation}
-                                    </code>
-                                  ) : (
-                                    <span className="text-[11px] text-slate-600 italic font-normal">
-                                      No code parsed
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-[10px] text-slate-400 font-normal">
-                                  Active Date:{" "}
-                                  <span className="text-slate-500 font-mono">
-                                    {details.startDate || "—"}
-                                  </span>
-                                </p>
-                              </div>
-                            </td>
-
-                            <td className="py-4 px-4 hidden md:table-cell text-slate-400 font-mono text-[11px]">
-                              {durationText}
-                            </td>
-
-                            <td className="py-4 px-4 text-slate-500 whitespace-nowrap font-normal font-mono text-[11px]">
-                              {item.createdAt
-                                ? new Date(item.createdAt).toLocaleDateString(
-                                    undefined,
-                                    {
-                                      month: "short",
-                                      day: "numeric",
-                                      year: "numeric",
-                                    },
-                                  )
-                                : "—"}
-                            </td>
-
-                            <td className="py-4 px-4 text-right whitespace-nowrap">
-                              <div className="flex items-center justify-end gap-2">
-                                <button
-                                  onClick={() => {
-                                    if (item.shareToken) {
-                                      navigate(
-                                        `/itinerary/share/${item.shareToken}`,
-                                      );
-                                    } else {
-                                      navigate(`/itinerary/view/${item._id}`);
-                                    }
-                                  }}
-                                  className="px-2.5 py-1 bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-300 hover:text-slate-100 font-semibold rounded-md text-[11px] cursor-pointer transition-colors"
-                                >
-                                  View
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                      <div className="pt-3 border-t border-[#F4F1EA] flex items-center justify-between text-xs text-[#71717A]">
+                        <span>
+                          {daysCount} {daysCount === 1 ? "day" : "days"}
+                          {createdLabel ? ` · ${createdLabel}` : ""}
+                        </span>
+                        <span className="font-medium text-[#18181B] group-hover:text-[#0D6E6E] flex items-center gap-1">
+                          Open
+                          <span aria-hidden="true">→</span>
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </section>

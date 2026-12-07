@@ -1,209 +1,101 @@
-// require("dotenv").config();
-// const express = require("express");
-// const cors = require("cors");
-// const connectDB = require("./config/db");
-// const authRoutes = require("./routes/authRoutes"); 
-// const itineraryRoutes = require("./routes/itineraryRoutes");
-
-// const app = express();
-
-// // Connect to MongoDB Database
-// connectDB();
-
-// // 🚀 PRODUCTION CORS CONFIGURATION
-// // Whitelists local testing ports and your future live deployment link
-// // const allowedOrigins = [
-// //   "http://localhost:5173", // Vite local port
-// //   "http://localhost:3000", // Create React App local port
-// //   process.env.FRONTEND_URL // Will securely hold your live Render frontend link!
-// // ];
-
-// const allowedOrigins = [
-//   "http://localhost:5173",
-//   "http://localhost:3000",
-//   process.env.FRONTEND_URL
-// ].filter(Boolean); // 🔥 removes undefined values
-
-// app.use(cors({
-//   origin: function (origin, callback) {
-//     // Allows server access if origin matches our whitelist or is an internal tool (like Postman)
-//     if (!origin || allowedOrigins.includes(origin)) {
-//       callback(null, true);
-//     } else {
-//       callback(new Error("Blocked by Orbitra Security Core CORS Policy"));
-//     }
-//   },
-//   credentials: true
-// }));
-
-// app.use(express.json());
-// app.use(express.urlencoded({ extended: true }));
-
-// // Mount API Routes
-// app.use("/api/auth", authRoutes);
-// app.use("/api/itinerary", itineraryRoutes);
-
-
-// // Base Health Check Route
-// app.get("/", (req, res) => {
-//   res.status(200).json({ message: "Orbitra Travel AI API running smoothly." });
-// });
-
-// const PORT = process.env.PORT || 5000;
-// app.listen(PORT, () => {
-//   console.log(`🪐 Server navigating on port ${PORT}`);
-// });
-
-
-
-// require("dotenv").config();
-// const express = require("express");
-// const cors = require("cors");
-// const connectDB = require("./config/db");
-// const authRoutes = require("./routes/authRoutes"); 
-// const itineraryRoutes = require("./routes/itineraryRoutes");
-
-// const app = express();
-
-// // Connect to MongoDB Database
-// connectDB();
-
-// // 🚀 PRODUCTION CORS CONFIGURATION
-// // Whitelists local testing ports and your future live deployment link
-// const allowedOrigins = [
-//   "http://localhost:5173", // Vite local port
-//   "http://localhost:3000", // Create React App local port
-//   process.env.FRONTEND_URL  // Live deployment url (e.g., Vercel / Netlify)
-// ].filter(Boolean); // 🔥 Removes undefined values if FRONTEND_URL is not set locally
-
-// app.use(cors({
-//   origin: function (origin, callback) {
-//     // Allows server access if origin matches our whitelist or is an internal tool (like Postman/Insomnia)
-//     if (!origin || allowedOrigins.includes(origin)) {
-//       callback(null, true);
-//     } else {
-//       callback(new Error("Blocked by Orbitra Security Core CORS Policy"));
-//     }
-//   },
-//   credentials: true
-// }));
-
-// // Global Request Parsers
-// app.use(express.json());
-// app.use(express.urlencoded({ extended: true })); // ⚡ Safely parses form fields when users upload files via FormData
-
-// // Mount API Routes
-// app.use("/api/auth", authRoutes);
-// app.use("/api/itinerary", itineraryRoutes);
-
-// // Base Health Check Route
-// app.get("/", (req, res) => {
-//   res.status(200).json({ 
-//     success: true, 
-//     message: "Orbitra Travel AI API running smoothly." 
-//   });
-// });
-
-// // 🛡️ Global Error Handling Middleware
-// // Catches CORS blocks and internal crashes, returning neat JSON instead of raw HTML stack traces
-// app.use((err, req, res, next) => {
-//   console.error("⛔ System Error Context Triggered:", err.message);
-  
-//   const statusCode = err.message.includes("CORS") ? 403 : 500;
-  
-//   res.status(statusCode).json({
-//     success: false,
-//     error: err.message || "An internal error occurred within the Orbitra cluster."
-//   });
-// });
-
-// const PORT = process.env.PORT || 5000;
-// app.listen(PORT, () => {
-//   console.log(`🪐 Server navigating on port ${PORT}`);
-// });
-
-
-
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const axios = require("axios"); // 🔥 Required for the keep-awake system
+const axios = require("axios");
+const mongoose = require("mongoose");
 const connectDB = require("./config/db");
-const authRoutes = require("./routes/authRoutes"); 
+const authRoutes = require("./routes/authRoutes");
 const itineraryRoutes = require("./routes/itineraryRoutes");
 
 const app = express();
 
-// Connect to MongoDB Database
+// Connect to MongoDB with automatic retry (prevents cold-start exit 1 crashes)
 connectDB();
 
-// 🚀 PRODUCTION CORS CONFIGURATION
-// Whitelists local testing ports and your future live deployment link
+// CORS configuration
 const allowedOrigins = [
-  "http://localhost:5173", // Vite local port
-  "http://localhost:3000", // Create React App local port
-  process.env.FRONTEND_URL  // Live deployment url (e.g., Vercel / Netlify)
-].filter(Boolean); // 🔥 Removes undefined values if FRONTEND_URL is not set locally
+  "http://localhost:5173",
+  "http://localhost:3000",
+  process.env.FRONTEND_URL,
+].filter(Boolean);
 
-app.use(cors({
-  origin: function (origin, callback) {
-    // Allows server access if origin matches our whitelist or is an internal tool (like Postman/Insomnia)
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error("Blocked by Orbitra Security Core CORS Policy"));
-    }
-  },
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Blocked by CORS Policy"));
+      }
+    },
+    credentials: true,
+  }),
+);
 
-// Global Request Parsers
+// Request parsers
 app.use(express.json());
-app.use(express.urlencoded({ extended: true })); // ⚡ Safely parses form fields when users upload files via FormData
+app.use(express.urlencoded({ extended: true }));
 
-// Mount API Routes
+// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/itinerary", itineraryRoutes);
 
-// Base Health Check Route
+// Health Check Routes (used by Render & keep-alive)
 app.get("/", (req, res) => {
-  res.status(200).json({ 
-    success: true, 
-    message: "Orbitra Travel AI API running smoothly." 
+  res.status(200).json({
+    success: true,
+    message: "Travel AI Itinerary API running smoothly.",
   });
 });
 
-// ⏰ SELF-PING KEEPAWAKE CHRONOGRAPH SYSTEM
-// Transmits a request to your web service layout infrastructure every 13 minutes 
-// preventing Render's free tier engine from executing an inactivity sleep cycle.
-const LIVE_BACKEND_URL = process.env.BACKEND_URL; 
+app.get("/health", (req, res) => {
+  const dbStates = {
+    0: "disconnected",
+    1: "connected",
+    2: "connecting",
+    3: "disconnecting",
+  };
+  res.status(200).json({
+    success: true,
+    uptime: Math.floor(process.uptime()),
+    database: dbStates[mongoose.connection.readyState] || "unknown",
+  });
+});
 
+// Self-ping keep-alive for Render free tier
+const LIVE_BACKEND_URL = process.env.BACKEND_URL;
 if (LIVE_BACKEND_URL) {
-  const THIRTEEN_MINUTES = 13 * 60 * 1000; // Value normalized to milliseconds
+  const THIRTEEN_MINUTES = 13 * 60 * 1000;
   setInterval(async () => {
     try {
-      const response = await axios.get(LIVE_BACKEND_URL);
-      console.log(`🪐 Keep-alive heartbeat successful: ${response.data.message}`);
+      const response = await axios.get(LIVE_BACKEND_URL, { timeout: 10000 });
+      console.log(`Keep-alive heartbeat: ${response.data?.message || "OK"}`);
     } catch (error) {
-      console.warn("⚠️ Keep-alive heartbeat warning:", error.message);
+      console.warn("Keep-alive heartbeat warning:", error.message);
     }
   }, THIRTEEN_MINUTES);
 }
 
-// 🛡️ Global Error Handling Middleware
-// Catches CORS blocks and internal crashes, returning neat JSON instead of raw HTML stack traces
+// Global Error Handling Middleware
 app.use((err, req, res, next) => {
-  console.error("⛔ System Error Context Triggered:", err.message);
-  
-  const statusCode = err.message.includes("CORS") ? 403 : 500;
-  
+  console.error("Server Error:", err.message);
+  const statusCode = err.message?.includes("CORS") ? 403 : 500;
   res.status(statusCode).json({
     success: false,
-    error: err.message || "An internal error occurred within the Orbitra cluster."
+    error: err.message || "An internal server error occurred.",
   });
 });
 
+// Process-level resilience handlers
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled Promise Rejection:", reason);
+});
+
+process.on("uncaughtException", (err) => {
+  console.error("Uncaught Exception:", err);
+});
+
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🪐 Server navigating on port ${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server listening on 0.0.0.0:${PORT}`);
 });
