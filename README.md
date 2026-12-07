@@ -67,7 +67,7 @@ flowchart LR
 ## Project Structure
 
 ```text
-travel-ai-itinerary/
+TripSynth-Ai/
 ├── backend/
 │   ├── config/          # MongoDB retry connector & Cloudinary storage rules
 │   ├── controllers/     # Auth & itinerary business logic
@@ -128,8 +128,8 @@ travel-ai-itinerary/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Anmol1578/Travel-AI-Itinerary.git
-cd Travel-AI-Itinerary
+git clone https://github.com/Anmol1578/TripSynth-AI
+cd TripSynth-AI
 ```
 
 ### 2. Backend Setup
