@@ -51,12 +51,7 @@ const Register = () => {
       {/* Left: Crisp Light-Mode Card Form */}
       <div className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-14">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <BrandMark />
-            <span className="font-semibold text-base tracking-tight text-[#18181B]">
-              Wayfarer
-            </span>
-          </div>
+          <BrandMark showWordmark />
           <Link
             to="/login"
             className="text-xs font-semibold text-[#57534E] hover:text-[#18181B] px-3 py-1.5 rounded-lg bg-white border border-[#E6E1D6] transition"
@@ -175,7 +170,7 @@ const Register = () => {
         </div>
 
         <p className="text-xs text-[#A1A1AA]">
-          © {new Date().getFullYear()} Wayfarer Travel Studio
+          © {new Date().getFullYear()} TripSynth
         </p>
       </div>
 

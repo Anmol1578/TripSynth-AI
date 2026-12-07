@@ -76,7 +76,7 @@ const ViewItinerary = () => {
     const icsContent = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Wayfarer//Travel Itinerary//EN",
+      "PRODID:-//TripSynth//Travel Itinerary//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
     ];
@@ -100,7 +100,7 @@ const ViewItinerary = () => {
           .replace(/;/g, "\\;");
 
         icsContent.push("BEGIN:VEVENT");
-        icsContent.push(`UID:${token}-${dIdx}-${aIdx}@wayfarer.app`);
+        icsContent.push(`UID:${token}-${dIdx}-${aIdx}@tripsynth.app`);
         icsContent.push(`DTSTAMP:${dateStamp}T000000Z`);
         icsContent.push(`DTSTART;VALUE=DATE:${dateStamp}`);
         icsContent.push(`SUMMARY:${summary}`);

@@ -14,7 +14,7 @@ export default function AuthShowcase() {
           Every booking, route, and local gem in one calm itinerary.
         </h2>
         <p className="text-sm text-[#57534E] leading-relaxed">
-          Drop in a flight PDF or describe your ideal getaway. Wayfarer turns
+          Drop in a flight PDF or describe your ideal getaway. TripSynth turns
           scattered plans into a structured day-by-day guide you can share or
           sync to your calendar.
         </p>

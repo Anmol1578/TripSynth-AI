@@ -252,12 +252,7 @@ const Dashboard = () => {
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-[#EAE6DD]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <BrandMark size="sm" />
-            <span className="font-semibold text-base tracking-tight text-[#18181B]">
-              Wayfarer
-            </span>
-          </div>
+          <BrandMark size="sm" showWordmark />
 
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E7E2D8] text-xs text-[#57534E]">

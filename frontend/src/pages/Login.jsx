@@ -47,12 +47,7 @@ const Login = () => {
       {/* Left: Crisp Light-Mode Card Form */}
       <div className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-14">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <BrandMark />
-            <span className="font-semibold text-base tracking-tight text-[#18181B]">
-              Wayfarer
-            </span>
-          </div>
+          <BrandMark showWordmark />
           <Link
             to="/register"
             className="text-xs font-semibold text-[#57534E] hover:text-[#18181B] px-3 py-1.5 rounded-lg bg-white border border-[#E6E1D6] transition"
@@ -139,7 +134,7 @@ const Login = () => {
 
           <div className="pt-4 border-t border-[#F1EDE4] text-center">
             <p className="text-xs text-[#71717A]">
-              New to Wayfarer?{" "}
+              New to TripSynth?{" "}
               <Link
                 to="/register"
                 className="font-semibold text-[#0D6E6E] hover:underline"
@@ -151,7 +146,7 @@ const Login = () => {
         </div>
 
         <p className="text-xs text-[#A1A1AA]">
-          © {new Date().getFullYear()} Wayfarer Travel Studio
+          © {new Date().getFullYear()} TripSynth
         </p>
       </div>
 
