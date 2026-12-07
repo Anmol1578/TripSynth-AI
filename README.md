@@ -1,10 +1,18 @@
 <div align="center">
 
+<img src="frontend/public/favicon.svg" width="68" height="68" alt="TripSynth Logo" />
+
 # TripSynth
 
 ### AI Travel Itinerary Planner &amp; Booking Synthesizer
 
 Turn natural-language trip ideas or flight and hotel confirmations into structured, shareable day-by-day itineraries.
+
+<br />
+
+<p>
+  <img src="https://skillicons.dev/icons?i=react,vite,tailwind,nodejs,express,mongodb&theme=light" alt="Tech Stack Logos" />
+</p>
 
 <p>
   <img src="https://img.shields.io/badge/React-19-18181B?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
@@ -14,6 +22,7 @@ Turn natural-language trip ideas or flight and hotel confirmations into structur
   <img src="https://img.shields.io/badge/Express-5-0D6E6E?style=flat-square&logo=express&logoColor=white" alt="Express 5" />
   <img src="https://img.shields.io/badge/MongoDB-Atlas-0D6E6E?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB Atlas" />
   <img src="https://img.shields.io/badge/Gemini_AI-Multimodal-0D6E6E?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini AI" />
+  <img src="https://img.shields.io/badge/Cloudinary-Media-0D6E6E?style=flat-square&logo=cloudinary&logoColor=white" alt="Cloudinary" />
 </p>
 
 <p>
@@ -31,14 +40,14 @@ Turn natural-language trip ideas or flight and hotel confirmations into structur
 
 ## Features
 
-| Capability | Description |
-| :--- | :--- |
-| **Prompt-to-Itinerary** | Describe your destination, pace, and interests (or start from quick destination ideas) to generate a complete day-by-day schedule and packing list. |
-| **Booking PDF &amp; Image Parsing** | Upload flight tickets, boarding passes, or hotel vouchers (`PDF`, `PNG`, `JPG` up to `5 MB`) via Cloudinary and extract confirmation codes, dates, and timelines. |
-| **Resilient Gemini Fallback** | Automatic retry and model fallback (`gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemini-2.0-flash`) to handle transient API demand spikes. |
-| **Editorial Light-Mode UI** | Warm alabaster (`#FAF9F6`) and ocean teal (`#0D6E6E`) interface with `Instrument Serif` + `Plus Jakarta Sans` typography and an animated cartographic route backdrop. |
-| **Interactive &amp; Export-Ready** | Check off packing items live, copy public share links (`/itinerary/share/:token`), export `.ics` calendar events, or print clean PDFs. |
-| **Hardened Production Backend** | JWT authentication, `bcryptjs` password hashing, CORS origin whitelisting, `/health` probe, and exponential-backoff MongoDB connection retries. |
+| Capability                          | Description                                                                                                                                                           |
+| :---------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Prompt-to-Itinerary**             | Describe your destination, pace, and interests (or start from quick destination ideas) to generate a complete day-by-day schedule and packing list.                   |
+| **Booking PDF &amp; Image Parsing** | Upload flight tickets, boarding passes, or hotel vouchers (`PDF`, `PNG`, `JPG` up to `5 MB`) via Cloudinary and extract confirmation codes, dates, and timelines.     |
+| **Resilient Gemini Fallback**       | Automatic retry and model fallback (`gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemini-2.0-flash`) to handle transient API demand spikes.                         |
+| **Editorial Light-Mode UI**         | Warm alabaster (`#FAF9F6`) and ocean teal (`#0D6E6E`) interface with `Instrument Serif` + `Plus Jakarta Sans` typography and an animated cartographic route backdrop. |
+| **Interactive &amp; Export-Ready**  | Check off packing items live, copy public share links (`/itinerary/share/:token`), export `.ics` calendar events, or print clean PDFs.                                |
+| **Hardened Production Backend**     | JWT authentication, `bcryptjs` password hashing, CORS origin whitelisting, `/health` probe, and exponential-backoff MongoDB connection retries.                       |
 
 ---
 
@@ -49,7 +58,7 @@ flowchart LR
   Client["React 19 + Vite + Tailwind v4"] -->|JWT + JSON / FormData| API["Express 5 API"]
   API --> Auth["Auth Middleware & Bcrypt"]
   API --> Cloud["Cloudinary (PDF / Image Storage)"]
-  API --> AI["Gemini AI (2.5 Flash -> Lite -> 2.0 Fallback)"]
+  API --> AI["Gemini"]
   API --> DB["MongoDB Atlas (Mongoose 9)"]
 ```
 
@@ -84,24 +93,24 @@ travel-ai-itinerary/
 <details>
 <summary><strong>Health &amp; Authentication Endpoints</strong></summary>
 
-| Method | Endpoint | Auth | Description | Payload |
-| :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/` | Public | Basic API status check | — |
-| `GET` | `/health` | Public | Server uptime and MongoDB connection state | — |
-| `POST` | `/api/auth/register` | Public | Register a new user account | `{ name, email, password }` |
-| `POST` | `/api/auth/login` | Public | Authenticate user and issue 7-day JWT | `{ email, password }` |
+| Method | Endpoint             | Auth   | Description                                | Payload                     |
+| :----- | :------------------- | :----- | :----------------------------------------- | :-------------------------- |
+| `GET`  | `/`                  | Public | Basic API status check                     | —                           |
+| `GET`  | `/health`            | Public | Server uptime and MongoDB connection state | —                           |
+| `POST` | `/api/auth/register` | Public | Register a new user account                | `{ name, email, password }` |
+| `POST` | `/api/auth/login`    | Public | Authenticate user and issue 7-day JWT      | `{ email, password }`       |
 
 </details>
 
 <details open>
 <summary><strong>Itinerary Endpoints</strong></summary>
 
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/itinerary/generate-prompt` | `Bearer <token>` | Synthesize an itinerary from `{ title, prompt }` |
-| `POST` | `/api/itinerary/upload` | `Bearer <token>` | Parse an uploaded `document` (`multipart/form-data`, max `5 MB`) |
-| `GET` | `/api/itinerary/history` | `Bearer <token>` | Retrieve all saved itineraries for the authenticated user |
-| `GET` | `/api/itinerary/share/:token` | Public | Fetch a read-only shared itinerary by its share token |
+| Method | Endpoint                         | Auth             | Description                                                      |
+| :----- | :------------------------------- | :--------------- | :--------------------------------------------------------------- |
+| `POST` | `/api/itinerary/generate-prompt` | `Bearer <token>` | Synthesize an itinerary from `{ title, prompt }`                 |
+| `POST` | `/api/itinerary/upload`          | `Bearer <token>` | Parse an uploaded `document` (`multipart/form-data`, max `5 MB`) |
+| `GET`  | `/api/itinerary/history`         | `Bearer <token>` | Retrieve all saved itineraries for the authenticated user        |
+| `GET`  | `/api/itinerary/share/:token`    | Public           | Fetch a read-only shared itinerary by its share token            |
 
 </details>
 
@@ -110,6 +119,7 @@ travel-ai-itinerary/
 ## Local Setup
 
 ### Prerequisites
+
 - **Node.js** `>= 20.0.0`
 - **MongoDB Atlas** cluster URI
 - **Google Gemini** API key
@@ -155,7 +165,7 @@ cd ../frontend
 npm install
 ```
 
-Create `frontend/.env` *(optional locally — defaults to `http://localhost:5000/api`)*:
+Create `frontend/.env` _(optional locally — defaults to `http://localhost:5000/api`)_:
 
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api
@@ -172,6 +182,7 @@ npm run dev
 ## Deployment (Render)
 
 ### Backend Web Service
+
 - **Root Directory:** `backend`
 - **Build Command:** `npm install`
 - **Start Command:** `npm start`
@@ -179,6 +190,7 @@ npm run dev
 - **Environment Variables:** Set all keys from `backend/.env` (with `FRONTEND_URL` pointing to your Render Static Site URL and optional `BACKEND_URL` for keep-alive). Ensure MongoDB Atlas **Network Access** permits `0.0.0.0/0`.
 
 ### Frontend Static Site
+
 - **Root Directory:** `frontend`
 - **Build Command:** `npm install && npm run build`
 - **Publish Directory:** `dist`
